@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# ─── Skip escape hatch ─────────────────────────────────────────────────────
+if [[ "${SKIP_HOOKS:-0}" == "1" ]]; then
+  echo "⚡ Hooks skipped (SKIP_HOOKS=1)"
+  exit 0
+fi
+
+# ─── Resolve toolkit root ──────────────────────────────────────────────────
+# Handles both symlink (from .git/hooks/) and direct copy scenarios.
+SOURCE="${BASH_SOURCE[0]}"
+while [[ -L "$SOURCE" ]]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+SCRIPT_DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+TOOLKIT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+# ─── Verify Node.js is available ──────────────────────────────────────────
+if ! command -v node &>/dev/null; then
+  echo "✗ git-hook-toolkit requires Node.js (>=18) but 'node' was not found in PATH."
+  echo "  Install from https://nodejs.org or use nvm/fnm."
+  exit 1
+fi
+
+NODE_MAJOR=$(node -e "process.stdout.write(process.versions.node.split('.')[0])")
+if (( NODE_MAJOR < 18 )); then
+  echo "✗ git-hook-toolkit requires Node.js >=18 (found $(node --version))"
+  exit 1
+fi
+
+# ─── Locate project root (walk up from cwd to find .git/) ─────────────────
+PROJECT_ROOT="$(pwd)"
+while [[ "$PROJECT_ROOT" != "/" && ! -d "$PROJECT_ROOT/.git" ]]; do
+  PROJECT_ROOT="$(dirname "$PROJECT_ROOT")"
+done
+
+if [[ ! -d "$PROJECT_ROOT/.git" ]]; then
+  echo "✗ git-hook-toolkit: not inside a git repository."
+  exit 1
+fi
+
+# ─── Delegate to Node.js orchestrator ─────────────────────────────────────
+# exec replaces this bash process — Node's exit code becomes the hook's exit code.
+exec node "$TOOLKIT_ROOT/runner/index.js" \
+  --project-root "$PROJECT_ROOT" \
+  --toolkit-root "$TOOLKIT_ROOT" \
+  "$@"

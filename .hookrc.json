@@ -1,0 +1,130 @@
+{
+  "checks": {
+    "conflictMarkers": {
+      "enabled": true,
+      "severity": "block"
+    },
+    "forbiddenFiles": {
+      "enabled": true,
+      "severity": "block",
+      "patterns": [
+        ".env",
+        ".env.local",
+        ".env.production",
+        ".env.staging",
+        ".env.*",
+        "*.pem",
+        "*.key",
+        "*.p12",
+        "*.pfx",
+        "id_rsa",
+        "id_ed25519",
+        "id_dsa",
+        "credentials.json",
+        "service-account*.json",
+        "*secrets*",
+        "*.jks",
+        "*.keystore"
+      ]
+    },
+    "secrets": {
+      "enabled": true,
+      "severity": "block",
+      "customPatterns": [],
+      "excludeFiles": [
+        "**/*.test.*",
+        "**/*.spec.*",
+        "**/__fixtures__/**",
+        "**/__mocks__/**",
+        "**/testdata/**"
+      ]
+    },
+    "debugStatements": {
+      "enabled": true,
+      "severity": "block",
+      "extraPatterns": [],
+      "excludeFiles": [
+        "**/*.test.*",
+        "**/*.spec.*",
+        "**/__tests__/**"
+      ]
+    },
+    "largeFiles": {
+      "enabled": true,
+      "severity": "block",
+      "maxSizeKB": 500,
+      "excludeExtensions": [
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".gif",
+        ".webp",
+        ".ico",
+        ".woff",
+        ".woff2",
+        ".ttf",
+        ".eot",
+        ".mp4",
+        ".mp3",
+        ".pdf"
+      ]
+    },
+    "branchProtection": {
+      "enabled": true,
+      "severity": "block",
+      "protectedBranches": [
+        "^main$",
+        "^master$",
+        "^production$",
+        "^prod$",
+        "^release/.*"
+      ]
+    },
+    "whitespace": {
+      "enabled": true,
+      "severity": "warn",
+      "checkCRLF": true,
+      "checkTrailing": true,
+      "excludeExtensions": [
+        ".md",
+        ".txt",
+        ".csv",
+        ".svg",
+        ".snap"
+      ]
+    },
+    "commitMessage": {
+      "enabled": true,
+      "severity": "block",
+      "pattern": "^(feat|fix|chore|docs|style|refactor|perf|test|build|ci|revert)(\\(.+\\))?(!)?: .{1,72}",
+      "exampleMessage": "feat(auth): add OAuth2 login flow"
+    },
+    "todoGuard": {
+      "enabled": true,
+      "severity": "warn",
+      "keywords": ["TODO", "FIXME", "HACK", "XXX"],
+      "excludeFiles": [
+        "**/*.md",
+        "**/CHANGELOG*"
+      ]
+    },
+    "format": {
+      "enabled": true,
+      "severity": "warn",
+      "tool": "auto",
+      "args": []
+    },
+    "lint": {
+      "enabled": true,
+      "severity": "block",
+      "tool": "auto",
+      "args": [],
+      "excludeFiles": []
+    },
+    "typecheck": {
+      "enabled": true,
+      "severity": "block",
+      "tsconfig": null
+    }
+  }
+}
